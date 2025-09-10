@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Medicine QR</title>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; text-align:center; padding:20px; }
+    .barcode { margin:20px; }
+    #result { margin-top:20px; font-weight:bold; }
+    .success { color: green; }
+    .error { color: red; }
+    .waiting { color: orange; }
+  </style>
+</head>
+<body>
+  <h1>Medicine QR</h1>
+  <div class="barcode">
+    <svg id="medicineBarcode"></svg>
+  </div>
+  <div id="result"></div>
+  <script>
+    const patientId = "P504321"; // معرف المريض الصحيح
+    const drug = "Amlodipine";
+    const dose = "5 mg Tablet";
+
+    JsBarcode("#medicineBarcode", patientId, { format: "CODE128", displayValue: true });
+
+    const resultDiv = document.getElementById("result");
+
+    // التحقق من المسح والوقت
+    const scannedPatientData = JSON.parse(localStorage.getItem("scannedPatientData") || "{}");
+    const scannedId = scannedPatientData.id || "";
+    const timestamp = scannedPatientData.time || 0;
+    const now = new Date().getTime();
+    const ACCESS_DURATION = 60 * 1000; // دقيقة واحدة
+
+    if (!scannedId) {
+        resultDiv.innerHTML = "⚠️ Please scan the patient QR code first!";
+        resultDiv.className = "waiting";
+    } else if (scannedId === patientId && (now - timestamp <= ACCESS_DURATION)) {
+        resultDiv.innerHTML = ✅ Medicine Info:<br>${drug} - ${dose};
+        resultDiv.className = "success";
+    } else {
+        resultDiv.innerHTML = "❌ You must scan the patient QR code again!";
+        resultDiv.className = "error";
+    }
+  </script>
+</body>
+</html>
